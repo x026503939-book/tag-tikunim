@@ -1,0 +1,14 @@
+name: Create counter files
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          echo 1 > windows.txt
+          echo 1 > mac.txt
+          gh release create count windows.txt mac.txt --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "ספירה" --notes "קובצי ספירה של התוכנה. לא למחוק."
