@@ -1,0 +1,29 @@
+name: Publish download
+on:
+  workflow_dispatch:
+    inputs:
+      build: {required: true}
+      win_id: {required: true}
+      win_sha: {required: true}
+      mac_id: {required: true}
+      mac_sha: {required: true}
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      BUILD: ${{ inputs.build }}
+      WIN_ID: ${{ inputs.win_id }}
+      WIN_SHA: ${{ inputs.win_sha }}
+      MAC_ID: ${{ inputs.mac_id }}
+      MAC_SHA: ${{ inputs.mac_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          get() { curl -fsSL --retry 3 -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          get "$WIN_ID" Tikunim-TAG-InDesign.zip
+          get "$MAC_ID" TagTikunim-Mac.zip
+          echo "$WIN_SHA  Tikunim-TAG-InDesign.zip" | sha256sum -c
+          echo "$MAC_SHA  TagTikunim-Mac.zip" | sha256sum -c
+          gh release create "build-$BUILD" Tikunim-TAG-InDesign.zip TagTikunim-Mac.zip --repo "$GITHUB_REPOSITORY" --latest --title "גרסה $BUILD" --notes "גרסה $BUILD ל-Windows ולמק."
